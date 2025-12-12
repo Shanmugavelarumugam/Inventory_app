@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inventory_management/presentation/screens/customers_screen.dart';
+import 'package:inventory_management/presentation/screens/suppliers_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -10,6 +11,8 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   // Define primary colors
+  String selectedMenu = 'dashboard'; // default page
+
   final Color primaryBlue = const Color(0xFF0B47B0);
   final Color primaryDarkBlue = const Color(0xFF011096);
   final Color accentColor = const Color(0xFF4FC3F7);
@@ -330,7 +333,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
 
-                  _buildDrawerItem(Icons.support, 'Suppliers', false, () {}),
+                  _buildDrawerItem(
+                    Icons.support,
+                    'Suppliers',
+                    selectedMenu == 'suppliers',
+                    () {
+                      setState(() {
+                        selectedMenu = 'suppliers';
+                      });
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SuppliersScreen(),
+                        ),
+                      );
+                    },
+                  ),
+
                   _buildDrawerItem(
                     Icons.analytics_outlined,
                     'Reports',

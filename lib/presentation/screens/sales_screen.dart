@@ -20,7 +20,6 @@ class _SalesScreenState extends State<SalesScreen> {
   final Color warningColor = const Color(0xFFFF9800);
   final Color errorColor = const Color(0xFFF44336);
 
-  // Sample data
   final List<SalesSummary> summaryCards = [
     SalesSummary(
       title: 'Today\'s Sales',

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:inventory_management/blocs/auth/auth_bloc.dart';
 import 'package:inventory_management/presentation/widgets/bottom_nav_bar.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -21,7 +23,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   // Form state
-  bool _isLoading = false;
   bool _rememberMe = false;
   bool _obscurePassword = true;
 
@@ -40,57 +41,72 @@ class _LoginScreenState extends State<LoginScreen> {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      body: SafeArea(
-        child: Center(
-          child: Container(
-            width: screenWidth * 0.9,
-            constraints: BoxConstraints(
-              maxWidth: 400,
-              maxHeight: screenHeight * 0.8,
-            ),
-            decoration: BoxDecoration(
-              color: surfaceColor,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Logo and Title
-                    _buildHeader(),
-                    const SizedBox(height: 32),
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+          );
+        }
+        if (state is AuthAuthenticated) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const MainApp()),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: backgroundColor,
+        body: SafeArea(
+          child: Center(
+            child: Container(
+              width: screenWidth * 0.9,
+              constraints: BoxConstraints(
+                maxWidth: 400,
+                maxHeight: screenHeight * 0.8,
+              ),
+              decoration: BoxDecoration(
+                color: surfaceColor,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Logo and Title
+                      _buildHeader(),
+                      const SizedBox(height: 32),
 
-                    // Email Field
-                    _buildEmailField(),
-                    const SizedBox(height: 20),
+                      // Email Field
+                      _buildEmailField(),
+                      const SizedBox(height: 20),
 
-                    // Password Field
-                    _buildPasswordField(),
-                    const SizedBox(height: 20),
+                      // Password Field
+                      _buildPasswordField(),
+                      const SizedBox(height: 20),
 
-                    // Remember Me & Forgot Password
-                    _buildOptionsRow(),
-                    const SizedBox(height: 30),
+                      // Remember Me & Forgot Password
+                      _buildOptionsRow(),
+                      const SizedBox(height: 30),
 
-                    // Login Button
-                    _buildLoginButton(),
-                    const SizedBox(height: 30),
+                      // Login Button
+                      _buildLoginButton(context),
+                      const SizedBox(height: 30),
 
-                    // Sign Up Link
-                    _buildSignUpLink(),
-                  ],
+                      // Sign Up Link
+                      _buildSignUpLink(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -100,6 +116,53 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Widget _buildLoginButton(BuildContext context) {
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        return SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: ElevatedButton(
+            onPressed: state is AuthLoading ? null : () => _login(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: state is AuthLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                : Text(
+                    'Sign In',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _login(BuildContext context) {
+    if (_formKey.currentState!.validate()) {
+      final email = _emailController.text.trim();
+      final password = _passwordController.text;
+
+      context.read<AuthBloc>().add(
+        LoginEvent(email: email, password: password),
+      );
+    }
+  }
+
+  // Keep all other methods from your original code
   Widget _buildHeader() {
     return Column(
       children: [
@@ -238,8 +301,8 @@ class _LoginScreenState extends State<LoginScreen> {
             if (value == null || value.isEmpty) {
               return 'Please enter your password';
             }
-            if (value.length < 6) {
-              return 'Password must be at least 6 characters';
+            if (value.length < 4) {
+              return 'Password must be at least 4 characters';
             }
             return null;
           },
@@ -284,37 +347,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildLoginButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 50,
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _login,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: _isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Text(
-                'Sign In',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-      ),
-    );
-  }
-
   Widget _buildSignUpLink() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -336,24 +368,6 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ],
     );
-  }
-
-  // Action Methods
-  void _login() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      // Simulate API call
-      await Future.delayed(const Duration(seconds: 2));
-
-      setState(() {
-        _isLoading = false;
-      });
-
-      _navigateToMainApp();
-    }
   }
 
   void _forgotPassword() {
@@ -392,13 +406,6 @@ class _LoginScreenState extends State<LoginScreen> {
         content: Text('Navigate to Sign Up screen'),
         backgroundColor: Colors.blue,
       ),
-    );
-  }
-
-  void _navigateToMainApp() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const MainApp()),
     );
   }
 }
