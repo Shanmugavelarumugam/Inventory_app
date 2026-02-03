@@ -7,6 +7,7 @@ class PurchaseItemEntity extends Equatable {
   final double purchasePrice;
   final double gstPercent;
   final String productName;
+  final String productSku;
 
   const PurchaseItemEntity({
     required this.id,
@@ -15,8 +16,9 @@ class PurchaseItemEntity extends Equatable {
     required this.purchasePrice,
     required this.gstPercent,
     required this.productName,
+    required this.productSku,
   });
 
   @override
-  List<Object?> get props => [id, productId];
+  List<Object?> get props => [id, productId, productName, productSku];
 }

@@ -5,22 +5,37 @@ import 'package:inventory_management/blocs/supplier/supplier_bloc.dart';
 import 'package:inventory_management/blocs/inventory/inventory_bloc.dart';
 import 'package:inventory_management/blocs/product/product_bloc.dart';
 import 'package:inventory_management/blocs/purchase/purchase_bloc.dart';
+import 'package:inventory_management/blocs/category/category_bloc.dart';
+import 'package:inventory_management/blocs/customer/customer_bloc.dart';
+import 'package:inventory_management/blocs/sales/sales_bloc.dart';
 import 'package:inventory_management/core/services/api_client.dart';
 import 'package:inventory_management/data/datasources/remote/auth_remote_datasource.dart';
 import 'package:inventory_management/data/datasources/remote/supplier_remote_datasource.dart';
 import 'package:inventory_management/data/datasources/remote/inventory_remote_datasource.dart';
 import 'package:inventory_management/data/datasources/remote/product_remote_datasource.dart';
 import 'package:inventory_management/data/datasources/remote/purchase_remote_datasource.dart';
-import 'package:inventory_management/data/repositories/auth_repository_impl.dart';
-import 'package:inventory_management/data/repositories/supplier_repository_impl.dart';
-import 'package:inventory_management/data/repositories/inventory_repository_impl.dart';
-import 'package:inventory_management/data/repositories/product_repository_impl.dart';
-import 'package:inventory_management/data/repositories/purchase_repository_impl.dart';
+import 'package:inventory_management/data/datasources/remote/category_remote_datasource.dart';
+import 'package:inventory_management/data/datasources/remote/customer_remote_datasource.dart';
+import 'package:inventory_management/data/datasources/remote/sale_remote_datasource.dart';
+
 import 'package:inventory_management/domain/repositories/auth_repository.dart';
 import 'package:inventory_management/domain/repositories/supplier_repository.dart';
 import 'package:inventory_management/domain/repositories/inventory_repository.dart';
 import 'package:inventory_management/domain/repositories/product_repository.dart';
 import 'package:inventory_management/domain/repositories/purchase_repository.dart';
+import 'package:inventory_management/domain/repositories/category_repository.dart';
+import 'package:inventory_management/domain/repositories/customer_repository.dart';
+import 'package:inventory_management/domain/repositories/sale_repository.dart';
+import 'package:inventory_management/domain/usecases/get_all_categories_usecase.dart';
+import 'package:inventory_management/domain/usecases/get_category_by_id_usecase.dart';
+import 'package:inventory_management/domain/usecases/create_category_usecase.dart';
+import 'package:inventory_management/domain/usecases/update_category_usecase.dart';
+import 'package:inventory_management/domain/usecases/delete_category_usecase.dart';
+import 'package:inventory_management/domain/usecases/get_all_customers_usecase.dart';
+import 'package:inventory_management/domain/usecases/get_customer_by_id_usecase.dart';
+import 'package:inventory_management/domain/usecases/create_customer_usecase.dart';
+import 'package:inventory_management/domain/usecases/update_customer_usecase.dart';
+import 'package:inventory_management/domain/usecases/delete_customer_usecase.dart';
 import 'package:inventory_management/domain/usecases/login_usecase.dart';
 import 'package:inventory_management/domain/usecases/get_all_suppliers_usecase.dart';
 import 'package:inventory_management/domain/usecases/get_supplier_by_id_usecase.dart';
@@ -40,6 +55,10 @@ import 'package:inventory_management/domain/usecases/get_purchase_by_id_usecase.
 import 'package:inventory_management/domain/usecases/update_purchase_usecase.dart';
 import 'package:inventory_management/domain/usecases/delete_purchase_usecase.dart';
 import 'package:inventory_management/domain/usecases/get_purchase_pdf_usecase.dart';
+import 'package:inventory_management/domain/usecases/get_all_sales_usecase.dart';
+import 'package:inventory_management/domain/usecases/get_sale_pdf_usecase.dart';
+
+import 'package:inventory_management/data/repositories/mock/mock_repositories.dart';
 
 final getIt = GetIt.instance;
 
@@ -80,32 +99,48 @@ Future<void> init() async {
     () => PurchaseRemoteDataSource(apiClient: getIt()),
   );
 
+  getIt.registerLazySingleton<CategoryRemoteDataSource>(
+    () => CategoryRemoteDataSource(apiClient: getIt()),
+  );
+
+  getIt.registerLazySingleton<CustomerRemoteDataSource>(
+    () => CustomerRemoteDataSource(apiClient: getIt()),
+  );
+
+  getIt.registerLazySingleton<SaleRemoteDataSource>(
+    () => SaleRemoteDataSource(apiClient: getIt()),
+  );
+
   // ========================
   // Repositories
   // ========================
-  getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      remoteDataSource: getIt(),
-      preferences: getIt(),
-      apiClient: getIt(),
-    ),
-  );
+  getIt.registerLazySingleton<AuthRepository>(() => MockAuthRepositoryImpl());
 
   getIt.registerLazySingleton<SupplierRepository>(
-    () => SupplierRepositoryImpl(remoteDataSource: getIt()),
+    () => MockSupplierRepositoryImpl(),
   );
 
   getIt.registerLazySingleton<InventoryRepository>(
-    () => InventoryRepositoryImpl(remoteDataSource: getIt()),
+    () => MockInventoryRepositoryImpl(),
   );
 
   getIt.registerLazySingleton<ProductRepository>(
-    () => ProductRepositoryImpl(remoteDataSource: getIt()),
+    () => MockProductRepositoryImpl(),
   );
 
   getIt.registerLazySingleton<PurchaseRepository>(
-    () => PurchaseRepositoryImpl(remoteDataSource: getIt()),
+    () => MockPurchaseRepositoryImpl(),
   );
+
+  getIt.registerLazySingleton<CategoryRepository>(
+    () => MockCategoryRepositoryImpl(),
+  );
+
+  getIt.registerLazySingleton<CustomerRepository>(
+    () => MockCustomerRepositoryImpl(),
+  );
+
+  getIt.registerLazySingleton<SaleRepository>(() => MockSaleRepositoryImpl());
 
   // ========================
   // Use Cases
@@ -149,6 +184,32 @@ Future<void> init() async {
   getIt.registerLazySingleton(() => DeletePurchaseUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => GetPurchasePdfUseCase(repository: getIt()));
 
+  // Category Use Cases
+  getIt.registerLazySingleton(
+    () => GetAllCategoriesUseCase(repository: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => GetCategoryByIdUseCase(repository: getIt()),
+  );
+  getIt.registerLazySingleton(() => CreateCategoryUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => UpdateCategoryUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => DeleteCategoryUseCase(repository: getIt()));
+
+  // Customer Use Cases
+  getIt.registerLazySingleton(
+    () => GetAllCustomersUseCase(repository: getIt()),
+  );
+  getIt.registerLazySingleton(
+    () => GetCustomerByIdUseCase(repository: getIt()),
+  );
+  getIt.registerLazySingleton(() => CreateCustomerUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => UpdateCustomerUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => DeleteCustomerUseCase(repository: getIt()));
+
+  // Sales Use Cases
+  getIt.registerLazySingleton(() => GetAllSalesUseCase(getIt()));
+  getIt.registerLazySingleton(() => GetSalePdfUseCase(getIt()));
+
   // ========================
   // Blocs
   // ========================
@@ -190,6 +251,34 @@ Future<void> init() async {
       updatePurchaseUseCase: getIt(),
       deletePurchaseUseCase: getIt(),
       getPurchasePdfUseCase: getIt(),
+    ),
+  );
+
+  getIt.registerFactory(
+    () => CategoryBloc(
+      getAllCategoriesUseCase: getIt(),
+      getCategoryByIdUseCase: getIt(),
+      createCategoryUseCase: getIt(),
+      updateCategoryUseCase: getIt(),
+      deleteCategoryUseCase: getIt(),
+    ),
+  );
+
+  getIt.registerFactory(
+    () => CustomerBloc(
+      getAllCustomersUseCase: getIt(),
+      getCustomerByIdUseCase: getIt(),
+      createCustomerUseCase: getIt(),
+      updateCustomerUseCase: getIt(),
+      deleteCustomerUseCase: getIt(),
+    ),
+  );
+
+  getIt.registerFactory(
+    () => SalesBloc(
+      getAllSalesUseCase: getIt(),
+      saleRepository: getIt(),
+      getSalePdfUseCase: getIt(),
     ),
   );
 }

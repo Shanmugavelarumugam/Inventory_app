@@ -61,6 +61,13 @@ class PurchaseRepositoryImpl implements PurchaseRepository {
       purchaseDate: model.purchaseDate,
       supplierId: model.supplierId,
       supplierName: model.supplier.name,
+      supplierPhone: model.supplier.phone,
+      supplierEmail: model.supplier.email,
+      supplierAddress: model.supplier.address,
+      supplierGst: model.supplier.gstNumber,
+      subtotal: model.subtotal,
+      gstAmount: model.gstAmount,
+      discountAmount: model.discountAmount,
       totalAmount: model.totalAmount,
       items: model.items.map(_mapItemModelToEntity).toList(),
     );
@@ -74,6 +81,7 @@ class PurchaseRepositoryImpl implements PurchaseRepository {
       purchasePrice: model.purchasePrice,
       gstPercent: model.gstPercent,
       productName: model.product.name,
+      productSku: model.product.sku,
     );
   }
 }

@@ -17,7 +17,7 @@ class _MainAppState extends State<MainApp> {
 
   final List<Widget> _screens = [
     const DashboardScreen(),
-    const InventoryScreen(),
+    const InventoryScreen(showBackButton: false),
     SalesScreen(),
     ProfileScreen(),
   ];

@@ -4,10 +4,21 @@ import 'package:inventory_management/blocs/auth/auth_bloc.dart';
 import 'package:inventory_management/blocs/supplier/supplier_bloc.dart';
 import 'package:inventory_management/blocs/product/product_bloc.dart';
 import 'package:inventory_management/blocs/inventory/inventory_bloc.dart';
+import 'package:inventory_management/blocs/category/category_bloc.dart';
+import 'package:inventory_management/blocs/customer/customer_bloc.dart';
+import 'package:inventory_management/blocs/sales/sales_bloc.dart';
+import 'package:inventory_management/blocs/purchase/purchase_bloc.dart';
 import 'package:inventory_management/core/services/api_client.dart';
-import 'package:inventory_management/presentation/screens/inventory_screen.dart';
+import 'package:inventory_management/domain/entities/product_entity.dart';
+
 import 'package:inventory_management/presentation/screens/login_screen.dart';
+import 'package:inventory_management/presentation/screens/product_add_screen.dart';
+import 'package:inventory_management/presentation/screens/product_edit_screen.dart';
 import 'package:inventory_management/presentation/widgets/bottom_nav_bar.dart';
+import 'package:inventory_management/presentation/screens/purchase_add_screen.dart';
+import 'package:inventory_management/presentation/screens/purchase_edit_screen.dart';
+import 'package:inventory_management/presentation/screens/purchase_details_screen.dart';
+import 'package:inventory_management/domain/entities/purchase_entity.dart';
 import 'injection_container.dart' as di;
 
 void main() async {
@@ -40,6 +51,16 @@ class MyApp extends StatelessWidget {
         BlocProvider<InventoryBloc>(
           create: (context) => di.getIt<InventoryBloc>(),
         ),
+        BlocProvider<CategoryBloc>(
+          create: (context) => di.getIt<CategoryBloc>(),
+        ),
+        BlocProvider<CustomerBloc>(
+          create: (context) => di.getIt<CustomerBloc>(),
+        ),
+        BlocProvider<SalesBloc>(create: (context) => di.getIt<SalesBloc>()),
+        BlocProvider<PurchaseBloc>(
+          create: (context) => di.getIt<PurchaseBloc>(),
+        ),
       ],
       child: MaterialApp(
         title: 'ERP App',
@@ -49,6 +70,19 @@ class MyApp extends StatelessWidget {
         ),
         debugShowCheckedModeBanner: false,
         home: const AuthWrapper(),
+        routes: {
+          '/add-product': (context) => const ProductAddScreen(),
+          '/edit-product': (context) => ProductEditScreen(
+            product:
+                ModalRoute.of(context)!.settings.arguments as ProductEntity,
+          ),
+          '/add-purchase': (context) => const PurchaseAddScreen(),
+          '/edit-purchase': (context) => PurchaseEditScreen(
+            purchase:
+                ModalRoute.of(context)!.settings.arguments as PurchaseEntity,
+          ),
+          '/purchase-details': (context) => const PurchaseDetailsScreen(),
+        },
       ),
     );
   }
@@ -87,7 +121,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         }
 
         // User is not logged in, show login screen
-        return const InventoryScreen();
+        return const MainApp();
       },
     );
   }

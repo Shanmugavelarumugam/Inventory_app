@@ -12,6 +12,20 @@ class InventoryEndpoints {
   static String updateProduct(int id) => '/api/products/update/$id';
   static String deleteProduct(int id) => '/api/products/delete/$id';
 
+  // Category endpoints
+  static const String createCategory = '/api/categories/add';
+  static const String getAllCategories = '/api/categories/all';
+  static String getCategoryById(int id) => '/api/categories/get/$id';
+  static String updateCategory(int id) => '/api/categories/update/$id';
+  static String deleteCategory(int id) => '/api/categories/delete/$id';
+
+  // Customer endpoints
+  static const String createCustomer = '/api/customers/add';
+  static const String getAllCustomers = '/api/customers/all';
+  static String getCustomerById(int id) => '/api/customers/get/$id';
+  static String updateCustomer(int id) => '/api/customers/update/$id';
+  static String deleteCustomer(int id) => '/api/customers/delete/$id';
+
   // Purchase endpoints
   static const String createPurchase = '/api/purchases/create';
   static const String getAllPurchases = '/api/purchases/all';
@@ -46,4 +60,6 @@ class InventoryEndpoints {
   static String salesByYear(int year) => '/api/sales/year/$year';
   static String salesByProduct(int productId) =>
       '/api/sales/product/$productId';
+
+  static String getSaleInvoicePdf(int id) => '/api/sales/invoice/pdf/$id';
 }

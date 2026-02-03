@@ -1,20 +1,13 @@
-import 'package:equatable/equatable.dart';
+import 'package:inventory_management/domain/entities/low_stock_entity.dart';
 
-class LowStockModel extends Equatable {
-  final int id;
-  final String name;
-  final int stock;
-  final double purchasePrice;
-  final double salePrice;
-  final double stockValue;
-
+class LowStockModel extends LowStockEntity {
   const LowStockModel({
-    required this.id,
-    required this.name,
-    required this.stock,
-    required this.purchasePrice,
-    required this.salePrice,
-    required this.stockValue,
+    required super.id,
+    required super.name,
+    required super.stock,
+    required super.purchasePrice,
+    required super.salePrice,
+    required super.stockValue,
   });
 
   factory LowStockModel.fromJson(Map<String, dynamic> json) => LowStockModel(
@@ -25,7 +18,4 @@ class LowStockModel extends Equatable {
     salePrice: double.parse(json['salePrice'].toString()),
     stockValue: double.parse(json['stockValue'].toString()),
   );
-
-  @override
-  List<Object?> get props => [id, name, stock];
 }
